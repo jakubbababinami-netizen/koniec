@@ -1,0 +1,27 @@
+{
+  "name": "SmartSpiżarnia PRO MAX",
+  "short_name": "SmartSpiżarnia",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "/ikona.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/ikona.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/ikona.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    }
+  ]
+}

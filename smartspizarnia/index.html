@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SmartSpiżarnia PRO MAX - Inteligentne Zarządzanie Jedzeniem">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SmartSpiżarnia">
+    
+    <title>SmartSpiżarnia PRO MAX - Inteligentne Zarządzanie Jedzeniem</title>
+    
+    <!-- Ikony i Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon.png">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- SIDEBAR NAWIGACJI -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="logo">🌱 SmartSpiżarnia</h1>
+            <p class="logo-sub">PRO MAX Edition</p>
+        </div>
+
+        <nav class="menu">
+            <button class="menu-btn active" onclick="switchTab('dashboard')">
+                <span class="menu-icon">📊</span>
+                <span>Dashboard</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('fridge')">
+                <span class="menu-icon">🧊</span>
+                <span>Moja Lodówka</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('shopping')">
+                <span class="menu-icon">🛒</span>
+                <span>Lista Zakupów</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('recipes')">
+                <span class="menu-icon">🤖</span>
+                <span>AI Przepisy</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('games')">
+                <span class="menu-icon">🎮</span>
+                <span>Minigry</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('exchange')">
+                <span class="menu-icon">🔄</span>
+                <span>Wymiana</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('ranking')">
+                <span class="menu-icon">🏆</span>
+                <span>Ranking</span>
+            </button>
+            <button class="menu-btn" onclick="switchTab('achievements')">
+                <span class="menu-icon">🎖️</span>
+                <span>Osiągnięcia</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <!-- LEVEL BAR -->
+            <div class="level-section">
+                <div class="level-header">
+                    <span>⭐ Poziom</span>
+                    <span id="userLevel" class="level-number">5</span>
+                </div>
+                <div class="level-bar">
+                    <div id="levelBarFill" class="level-bar-fill" style="width: 65%"></div>
+                </div>
+                <div class="level-xp">
+                    <span id="userXP">650</span> / 1000 XP
+                </div>
+            </div>
+
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Tryb Ciemny</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- GŁÓWNA ZAWARTOŚĆ -->
+    <div class="main-container">
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Witaj ponownie! 👋</h2>
+                <p>Inteligentne zarządzanie żywnością dla Twojej rodziny</p>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-stat">
+                    <span class="stat-label">Aktywni Użytkownicy</span>
+                    <span class="stat-value" id="activeUsers">1,247</span>
+                </div>
+                <div class="topbar-stat">
+                    <span class="stat-label">Ocalona Żywność</span>
+                    <span class="stat-value" id="savedFood">2.4K kg</span>
+                </div>
+                <div class="topbar-stat">
+                    <span class="stat-label">Twoje Punkty</span>
+                    <span class="stat-value" id="userPointsTop">1,250</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== DASHBOARD ===================== -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-section">
+                <!-- STATYSTYKI NA ŻYWO -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-icon">♻️</span>
+                            <span class="stat-card-title">Ocalona Żywność</span>
+                        </div>
+                        <div class="stat-card-value" id="savedFoodMain">2,847.5</div>
+                        <div class="stat-card-unit">kilogramy</div>
+                        <div class="stat-card-trend">↑ +245 kg tego miesiąca</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-icon">⚠️</span>
+                            <span class="stat-card-title">Do Zużycia</span>
+                        </div>
+                        <div class="stat-card-value" id="urgentCount">8</div>
+                        <div class="stat-card-unit">produktów</div>
+                        <div class="stat-card-trend">W ciągu 3 dni</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-icon">👥</span>
+                            <span class="stat-card-title">Społeczność</span>
+                        </div>
+                        <div class="stat-card-value" id="communityScore">8.7</div>
+                        <div class="stat-card-unit">/10 zaangażowanie</div>
+                        <div class="stat-card-trend">↑ Wspólnie ratujemy</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-icon">🎯</span>
+                            <span class="stat-card-title">Twoje Punkty</span>
+                        </div>
+                        <div class="stat-card-value" id="userPointsDash">1,250</div>
+                        <div class="stat-card-unit">ekopoints</div>
+                        <div class="stat-card-trend">🏅 Poziom 5 Eko-Lider</div>
+                    </div>
+                </div>
+
+                <!-- WYKRESY -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <div class="chart-header">📈 Aktywność - Ostatnie 7 Dni</div>
+                        <canvas id="activityChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">📦 Rozkład Produktów</div>
+                        <canvas id="productsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- ALERT PRODUKTÓW DO ZUŻYCIA -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>⏰ Produkty Do Szybkiego Zużycia</h3>
+                        <span class="section-badge">Priorytet</span>
+                    </div>
+                    <div id="urgentProductsList" class="products-alert-list">
+                        <!-- Dynamicznie generowana lista -->
+                    </div>
+                </div>
+
+                <!-- AKTYWNOŚĆ SPOŁECZNA -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>👥 Aktywność w Społeczności</h3>
+                        <span class="activity-online">● Online teraz</span>
+                    </div>
+                    <div class="activity-feed">
+                        <div class="activity-item">
+                            <div class="activity-avatar">👩</div>
+                            <div class="activity-content">
+                                <div class="activity-user">Anna Kowalski</div>
+                                <div class="activity-action">Wymienił(a) się 2 kg pomidorów</div>
+                                <div class="activity-time">2 minuty temu</div>
+                            </div>
+                            <div class="activity-impact">+15 pkt</div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-avatar">👨</div>
+                            <div class="activity-content">
+                                <div class="activity-user">Piotr Lewandowski</div>
+                                <div class="activity-action">Wygenerował przepis z AI</div>
+                                <div class="activity-time">5 minut temu</div>
+                            </div>
+                            <div class="activity-impact">+10 pkt</div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-avatar">👩‍🦰</div>
+                            <div class="activity-content">
+                                <div class="activity-user">Maria Nowak</div>
+                                <div class="activity-action">Dodał(a) produkty do lodówki</div>
+                                <div class="activity-time">12 minut temu</div>
+                            </div>
+                            <div class="activity-impact">+5 pkt</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== LODÓWKA ===================== -->
+        <div id="fridge" class="tab-content">
+            <div class="fridge-section">
+                <!-- FORMULARZ DODAWANIA PRODUKTU -->
+                <div class="section-card add-product-card">
+                    <div class="section-header">
+                        <h3>➕ Dodaj Produkt do Lodówki</h3>
+                        <span class="section-badge">Szybkie Dodawanie</span>
+                    </div>
+                    
+                    <div class="add-product-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nazwa Produktu</label>
+                                <input type="text" id="productName" placeholder="np. Pomidory, Mleko...">
+                            </div>
+                            <div class="form-group">
+                                <label>Kategoria</label>
+                                <select id="productCategory">
+                                    <option>Warzywa</option>
+                                    <option>Owoce</option>
+                                    <option>Nabiał</option>
+                                    <option>Mięso</option>
+                                    <option>Rybę</option>
+                                    <option>Napoje</option>
+                                    <option>Piekarskie</option>
+                                    <option>Pozostałe</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Waga/Ilość</label>
+                                <input type="number" id="productQuantity" placeholder="100" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Jednostka</label>
+                                <select id="productUnit">
+                                    <option>g</option>
+                                    <option>kg</option>
+                                    <option>ml</option>
+                                    <option>l</option>
+                                    <option>szt</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Data Ważności</label>
+                                <input type="date" id="productExpiry">
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn-add-product" onclick="addProductToFridge()">
+                                    <span>➕</span> Dodaj Produkt
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WYSZUKIWANIE -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>🧊 Twoja Lodówka</h3>
+                        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Szukaj produktu..." oninput="searchProducts()">
+                    </div>
+
+                    <div id="fridgeProductsList" class="fridge-products-grid">
+                        <!-- Dynamicznie generowana lista -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== LISTA ZAKUPÓW ===================== -->
+        <div id="shopping" class="tab-content">
+            <div class="shopping-section">
+                <!-- FORMULARZ DODAWANIA PRZEDMIOTU -->
+                <div class="section-card add-shopping-card">
+                    <div class="section-header">
+                        <h3>🛒 Dodaj Przedmiot do Listy Zakupów</h3>
+                        <span class="section-badge">Planowanie Zakupów</span>
+                    </div>
+                    
+                    <div class="add-shopping-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nazwa Produktu</label>
+                                <input type="text" id="shoppingItemName" placeholder="np. Pomidory, Mleko...">
+                            </div>
+                            <div class="form-group">
+                                <label>Kategoria</label>
+                                <select id="shoppingItemCategory">
+                                    <option>Warzywa</option>
+                                    <option>Owoce</option>
+                                    <option>Nabiał</option>
+                                    <option>Mięso</option>
+                                    <option>Rybę</option>
+                                    <option>Napoje</option>
+                                    <option>Piekarskie</option>
+                                    <option>Remaining</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Ilość/Waga</label>
+                                <input type="text" id="shoppingItemQuantity" placeholder="np. 2 kg, 1 opakowanie...">
+                            </div>
+                            <div class="form-group">
+                                <label>Data Planowanego Zakupu</label>
+                                <input type="date" id="shoppingItemDate">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn-add-shopping" onclick="addToShoppingList()">
+                                    <span>➕</span> Dodaj do Listy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LISTA ZAKUPÓW -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📋 Moja Lista Zakupów</h3>
+                        <span class="section-badge" id="shoppingListCounter">0/0 zakupiono</span>
+                    </div>
+
+                    <div id="shoppingListContainer" class="shopping-list">
+                        <!-- Dynamicznie generowana lista -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== AI PRZEPISY ===================== -->
+        <div id="recipes" class="tab-content">
+            <div class="recipes-section">
+                <div class="section-card recipes-hero">
+                    <div class="recipes-header">
+                        <h2>🤖 Inteligentny Generator Przepisów</h2>
+                        <p>Sztuczna inteligencja Gemini 1.5 Flash analizuje Twoje składniki i proponuje przepisy</p>
+                    </div>
+
+                    <div class="recipes-controls">
+                        <div class="ingredients-input-box">
+                            <label for="ingredientsInput">Dostępne składniki:</label>
+                            <textarea 
+                                id="ingredientsInput" 
+                                placeholder="Np: kurczak, ryż, cebula, czosnek, pomidory, natka pietruszki..."
+                                rows="4"
+                            ></textarea>
+                        </div>
+
+                        <button class="btn-generate" onclick="generateAIRecipes()">
+                            <span class="btn-icon">✨</span>
+                            <span>Generuj Przepis z AI</span>
+                        </button>
+
+                        <div class="recipes-examples">
+                            <p><strong>💡 Przykład:</strong> Szybkie przepisy z wykorzystaniem: kurczaka, ryżu, cebuli<br>
+                            <strong>⏱️ Czas odpowiedzi:</strong> ~3-5 sekund</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOADER + WYNIK -->
+                <div id="recipesOutput" class="recipes-output-container">
+                    <div class="recipes-empty">
+                        <div class="empty-icon">🍳</div>
+                        <p>Wpisz składniki i kliknij "Generuj Przepis"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== MINIGRY ===================== -->
+        <div id="games" class="tab-content">
+            <div class="games-section">
+                <!-- SELECT DIFFICULTY -->
+                <div class="section-card game-selector">
+                    <div class="section-header">
+                        <h3>🎮 Wybierz Poziom Trudności</h3>
+                    </div>
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn easy" onclick="startGame('easy')">
+                            <div class="difficulty-icon">🟢</div>
+                            <div class="difficulty-name">Łatwy</div>
+                            <div class="difficulty-desc">Wolne produkty, więcej czasu</div>
+                            <div class="difficulty-rewards">+50-100 pkt</div>
+                        </button>
+                        <button class="difficulty-btn normal" onclick="startGame('normal')">
+                            <div class="difficulty-icon">🟡</div>
+                            <div class="difficulty-name">Normalny</div>
+                            <div class="difficulty-desc">Standardowa prędkość</div>
+                            <div class="difficulty-rewards">+100-200 pkt</div>
+                        </button>
+                        <button class="difficulty-btn hard" onclick="startGame('hard')">
+                            <div class="difficulty-icon">🔴</div>
+                            <div class="difficulty-name">Trudny</div>
+                            <div class="difficulty-desc">Szybkie produkty, chaos!</div>
+                            <div class="difficulty-rewards">+200-350 pkt</div>
+                        </button>
+                        <button class="difficulty-btn extreme" onclick="startGame('extreme')">
+                            <div class="difficulty-icon">⚫</div>
+                            <div class="difficulty-name">Ekstremalne</div>
+                            <div class="difficulty-desc">Dla hazardzistów!</div>
+                            <div class="difficulty-rewards">+350-500 pkt</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== GAME SCREEN ===================== -->
+        <div id="gameScreen" class="game-screen" style="display: none;">
+            <div class="game-header">
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <span class="label">Czas</span>
+                        <span class="value" id="gameTimer">30</span>s
+                    </div>
+                    <div class="game-stat">
+                        <span class="label">Uratowane</span>
+                        <span class="value" id="gameSaved">0</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="label">Błędy</span>
+                        <span class="value" id="gameMisses">0</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="label">Wynik</span>
+                        <span class="value" id="gameScore">0</span>pkt
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-arena">
+                <div class="game-canvas" id="gameCanvas"></div>
+                <div class="basket" id="basket">🗑️</div>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn-pause" onclick="toggleGamePause()">⏸️ Pauza</button>
+                <button class="btn-quit" onclick="quitGame()">✕ Wyjdź</button>
+            </div>
+        </div>
+
+        <!-- ===================== GAME RESULTS MODAL ===================== -->
+        <div id="gameResultsModal" class="game-results-modal" style="display: none;">
+            <div class="results-container">
+                <div class="results-header">
+                    <h2 id="resultsTitle">Gra Skończona! 🎉</h2>
+                    <p id="resultsMessage">Świetnie Ci poszło!</p>
+                </div>
+
+                <div class="results-stats">
+                    <div class="result-stat">
+                        <div class="result-label">Uratowane</div>
+                        <div class="result-value" id="resultSaved">0</div>
+                        <div class="result-unit">produkty</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-label">Błędy</div>
+                        <div class="result-value" id="resultMisses">0</div>
+                        <div class="result-unit">zmarnowane</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-label">Wynik</div>
+                        <div class="result-value" id="resultScore">0</div>
+                        <div class="result-unit">punkty</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-label">Dokładność</div>
+                        <div class="result-value" id="resultAccuracy">0%</div>
+                        <div class="result-unit">celność</div>
+                    </div>
+                </div>
+
+                <div class="results-achievements" id="resultsAchievements">
+                    <!-- Dynamicznie generowane odznaki -->
+                </div>
+
+                <div class="results-message" id="resultsMessageBox">
+                    <!-- Wiadomość motywacyjna -->
+                </div>
+
+                <div class="results-buttons">
+                    <button class="btn-result" onclick="startGame(gameState.difficulty)">
+                        <span>🎮</span> Zagraj Ponownie
+                    </button>
+                    <button class="btn-result secondary" onclick="returnToGamesMenu()">
+                        <span>⬅️</span> Powrót do Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== WYMIANA SĄSIEDZKA ===================== -->
+        <div id="exchange" class="tab-content">
+            <div class="exchange-section">
+                <!-- DODAJ OGŁOSZENIE -->
+                <div class="section-card add-offer-card">
+                    <div class="section-header">
+                        <h3>📢 Dodaj Ogłoszenie o Wymianie</h3>
+                    </div>
+
+                    <div class="add-offer-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Produkt</label>
+                                <input type="text" id="offerProduct" placeholder="np. Pomidory Bio">
+                            </div>
+                            <div class="form-group">
+                                <label>Ilość</label>
+                                <input type="text" id="offerQuantity" placeholder="np. 2 kg">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Opis/Szczegóły</label>
+                                <textarea id="offerDescription" placeholder="Opisz produkt, stan, czy chcesz wymiany na coś konkretnego..." rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <button class="btn-add-offer" onclick="addExchangeOffer()">
+                            <span>📤</span> Opublikuj Ogłoszenie
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LISTA OFERT -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>🏘️ Marketplace Żywności Sąsiedzkiej</h3>
+                        <span class="section-badge" id="offersCount">24 aktywne oferty</span>
+                    </div>
+
+                    <table class="exchange-table">
+                        <thead>
+                            <tr>
+                                <th>Produkt</th>
+                                <th>Właściciel</th>
+                                <th>Ilość</th>
+                                <th>Opis</th>
+                                <th>Status</th>
+                                <th>Akcja</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exchangeOffersTable">
+                            <!-- Dynamicznie generowana tabela -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- STATYSTYKA WYMIANY -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📊 Statystyka Wymiany</h3>
+                    </div>
+                    <div class="exchange-stats-grid">
+                        <div class="exchange-stat">
+                            <div class="stat-value">847</div>
+                            <div class="stat-label">Transakcji</div>
+                            <div class="stat-desc">Wymian zanotowanych</div>
+                        </div>
+                        <div class="exchange-stat">
+                            <div class="stat-value">3.2T</div>
+                            <div class="stat-label">Jedzenia</div>
+                            <div class="stat-desc">Wymienionego w obieg</div>
+                        </div>
+                        <div class="exchange-stat">
+                            <div class="stat-value">412</div>
+                            <div class="stat-label">Aktywni</div>
+                            <div class="stat-desc">Użytkownicy na platformie</div>
+                        </div>
+                        <div class="exchange-stat">
+                            <div class="stat-value">4.9★</div>
+                            <div class="stat-label">Rating</div>
+                            <div class="stat-desc">Średnia satysfakcji</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== RANKING ===================== -->
+        <div id="ranking" class="tab-content">
+            <div class="ranking-section">
+                <div class="section-card ranking-hero">
+                    <div class="ranking-header">
+                        <h2>🏆 Ranking Eko-Liderów</h2>
+                        <p>Użytkownicy, którzy ratują jedzenie i zarabiają ekopoints</p>
+                    </div>
+                </div>
+
+                <div class="ranking-grid">
+                    <!-- TOP 3 PODIUM -->
+                    <div class="podium">
+                        <!-- 2nd Place -->
+                        <div class="podium-position podium-second">
+                            <div class="podium-medal">🥈</div>
+                            <div class="podium-rank">2</div>
+                            <div class="podium-avatar">👨</div>
+                            <div class="podium-name">Piotr Lewandowski</div>
+                            <div class="podium-points">4,320 pkt</div>
+                        </div>
+
+                        <!-- 1st Place (Zwycięzca) -->
+                        <div class="podium-position podium-first">
+                            <div class="podium-medal">🥇</div>
+                            <div class="podium-rank">1</div>
+                            <div class="podium-avatar">👩</div>
+                            <div class="podium-name">Anna Kowalski</div>
+                            <div class="podium-points">4,850 pkt</div>
+                        </div>
+
+                        <!-- 3rd Place -->
+                        <div class="podium-position podium-third">
+                            <div class="podium-medal">🥉</div>
+                            <div class="podium-rank">3</div>
+                            <div class="podium-avatar">👩‍🦰</div>
+                            <div class="podium-name">Maria Nowak</div>
+                            <div class="podium-points">3,890 pkt</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PEŁNY RANKING -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📋 Pełny Ranking (Top 10)</h3>
+                    </div>
+
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Pozycja</th>
+                                <th>Użytkownik</th>
+                                <th>Ekopoints</th>
+                                <th>Wymian</th>
+                                <th>Ocalona Żywność</th>
+                                <th>Poziom</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">🥇 1</td>
+                                <td class="user-info"><span class="avatar">👩</span><span>Anna Kowalski</span></td>
+                                <td class="points">4,850</td>
+                                <td class="exchanges">87</td>
+                                <td class="saved">347 kg</td>
+                                <td class="level">⭐⭐⭐ Lv.8</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">🥈 2</td>
+                                <td class="user-info"><span class="avatar">👨</span><span>Piotr Lewandowski</span></td>
+                                <td class="points">4,320</td>
+                                <td class="exchanges">74</td>
+                                <td class="saved">312 kg</td>
+                                <td class="level">⭐⭐⭐ Lv.7</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">🥉 3</td>
+                                <td class="user-info"><span class="avatar">👩‍🦰</span><span>Maria Nowak</span></td>
+                                <td class="points">3,890</td>
+                                <td class="exchanges">68</td>
+                                <td class="saved">289 kg</td>
+                                <td class="level">⭐⭐ Lv.6</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">4️⃣</td>
+                                <td class="user-info"><span class="avatar">👨‍💼</span><span>Tomasz Górski</span></td>
+                                <td class="points">3,450</td>
+                                <td class="exchanges">61</td>
+                                <td class="saved">267 kg</td>
+                                <td class="level">⭐⭐ Lv.5</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">5️⃣</td>
+                                <td class="user-info"><span class="avatar">👵</span><span>Zofia Zając</span></td>
+                                <td class="points">3,100</td>
+                                <td class="exchanges">55</td>
+                                <td class="saved">245 kg</td>
+                                <td class="level">⭐ Lv.4</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">6️⃣</td>
+                                <td class="user-info"><span class="avatar">👨‍🌾</span><span>Jan Wójcik</span></td>
+                                <td class="points">2,890</td>
+                                <td class="exchanges">48</td>
+                                <td class="saved">223 kg</td>
+                                <td class="level">⭐ Lv.4</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">7️⃣</td>
+                                <td class="user-info"><span class="avatar">👩‍⚕️</span><span>Katarzyna Żak</span></td>
+                                <td class="points">2,620</td>
+                                <td class="exchanges">42</td>
+                                <td class="saved">201 kg</td>
+                                <td class="level">Lv.3</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">8️⃣</td>
+                                <td class="user-info"><span class="avatar">👨‍💻</span><span>Marcin Szymański</span></td>
+                                <td class="points">2,450</td>
+                                <td class="exchanges">38</td>
+                                <td class="saved">189 kg</td>
+                                <td class="level">Lv.3</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">9️⃣</td>
+                                <td class="user-info"><span class="avatar">👩‍🍳</span><span>Ewa Stanisławska</span></td>
+                                <td class="points">2,190</td>
+                                <td class="exchanges">32</td>
+                                <td class="saved">167 kg</td>
+                                <td class="level">Lv.2</td>
+                            </tr>
+                            <tr class="ranking-table-row">
+                                <td class="rank-position">🔟</td>
+                                <td class="user-info"><span class="avatar">👦</span><span>Łukasz Duda</span></td>
+                                <td class="points">1,920</td>
+                                <td class="exchanges">28</td>
+                                <td class="saved">145 kg</td>
+                                <td class="level">Lv.2</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- SYSTEM PUNKTÓW -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📊 System Punktów Ekopoints</h3>
+                    </div>
+                    <div class="points-system-grid">
+                        <div class="points-item">
+                            <span class="points-icon">➕</span>
+                            <span class="points-action">Wymiana produktu</span>
+                            <span class="points-value">+15 pkt</span>
+                        </div>
+                        <div class="points-item">
+                            <span class="points-icon">✨</span>
+                            <span class="points-action">Generowanie przepisu</span>
+                            <span class="points-value">+25 pkt</span>
+                        </div>
+                        <div class="points-item">
+                            <span class="points-icon">🧊</span>
+                            <span class="points-action">Dodanie produktu</span>
+                            <span class="points-value">+10 pkt</span>
+                        </div>
+                        <div class="points-item">
+                            <span class="points-icon">📤</span>
+                            <span class="points-action">Opublikowanie oferty</span>
+                            <span class="points-value">+20 pkt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== OSIĄGNIĘCIA ===================== -->
+        <div id="achievements" class="tab-content">
+            <div class="achievements-section">
+                <div class="section-card achievements-hero">
+                    <div class="achievements-header">
+                        <h2>🎖️ Twoje Osiągnięcia</h2>
+                        <p>Odblokuj wyróżnienia poprzez aktywność w ekosystemie SmartSpiżarni</p>
+                    </div>
+                </div>
+
+                <div class="achievements-grid">
+                    <div class="achievement achievement-unlocked">
+                        <div class="achievement-icon">🌱</div>
+                        <div class="achievement-name">Początkujący</div>
+                        <div class="achievement-desc">Dodaj pierwszy produkt</div>
+                        <div class="achievement-date">✓ Odblokowanyy 15 maja</div>
+                    </div>
+
+                    <div class="achievement achievement-unlocked">
+                        <div class="achievement-icon">🧊</div>
+                        <div class="achievement-name">Łowca Produktów</div>
+                        <div class="achievement-desc">Dodaj 10 produktów do lodówki</div>
+                        <div class="achievement-date">✓ Odblokowanyy 20 maja</div>
+                    </div>
+
+                    <div class="achievement achievement-unlocked">
+                        <div class="achievement-icon">🤖</div>
+                        <div class="achievement-name">Szef Kuchni AI</div>
+                        <div class="achievement-desc">Wygeneruj przepis z AI</div>
+                        <div class="achievement-date">✓ Odblokowanyy 22 maja</div>
+                    </div>
+
+                    <div class="achievement achievement-unlocked">
+                        <div class="achievement-icon">🔄</div>
+                        <div class="achievement-name">Wymieniacz</div>
+                        <div class="achievement-desc">Dokonaj pierwszej wymiany</div>
+                        <div class="achievement-date">✓ Odblokowanyy 24 maja</div>
+                    </div>
+
+                    <div class="achievement achievement-locked">
+                        <div class="achievement-icon">🍳</div>
+                        <div class="achievement-name">Kucharz</div>
+                        <div class="achievement-desc">Wygeneruj 5 przepisów</div>
+                        <div class="achievement-progress">2/5 przepisów</div>
+                    </div>
+
+                    <div class="achievement achievement-locked">
+                        <div class="achievement-icon">♻️</div>
+                        <div class="achievement-name">Eko Wojownik</div>
+                        <div class="achievement-desc">Uratuj 100 kg jedzenia</div>
+                        <div class="achievement-progress">45/100 kg</div>
+                    </div>
+
+                    <div class="achievement achievement-locked">
+                        <div class="achievement-icon">🏘️</div>
+                        <div class="achievement-name">Społecznik</div>
+                        <div class="achievement-desc">Dokonaj 10 wymian</div>
+                        <div class="achievement-progress">3/10 wymian</div>
+                    </div>
+
+                    <div class="achievement achievement-locked">
+                        <div class="achievement-icon">⭐</div>
+                        <div class="achievement-name">Supergwiazda</div>
+                        <div class="achievement-desc">Zdobądź 5000 punktów</div>
+                        <div class="achievement-progress">1,250/5,000 pkt</div>
+                    </div>
+
+                    <div class="achievement achievement-locked">
+                        <div class="achievement-icon">🏆</div>
+                        <div class="achievement-name">Lider Ranking</div>
+                        <div class="achievement-desc">Wejdź do Top 10</div>
+                        <div class="achievement-progress">Rank: 15</div>
+                    </div>
+
+                    <div class="achievement achievement-locked">
+                        <div class="achievement-icon">🎯</div>
+                        <div class="achievement-name">Mistrz</div>
+                        <div class="achievement-desc">Osiągnij poziom 10</div>
+                        <div class="achievement-progress">Lv.5/10</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="games.js"></script>
+</body>
+</html>
